@@ -281,7 +281,8 @@ describe('merge-reports', () => {
     spawnSync('npx', ['playwright', 'merge-reports', '--config', fixtureConfig, ...args, path('blobs')], { cwd: dir, encoding: 'utf8', env: { ...process.env, ...env } });
 
   it('learns one sample per setup test from a merged report, which does not mark setup projects', () => {
-    write('merged.json', merge(['--reporter', 'json']).stdout);
+    // To a file: a large JSON report can arrive cut short on a piped stdout in CI.
+    merge(['--reporter', 'json'], { PLAYWRIGHT_JSON_OUTPUT_NAME: path('merged.json') });
     const merged = listing(JSON.parse(readFileSync(path('merged.json'), 'utf8')));
     expect(merged.tests.filter((t) => t.key === '[setup] › auth.setup.ts › authenticate')).toHaveLength(2);
     expect(cli(['update', '--timings', 'merged-timings.json', 'merged.json']).status).toBe(0);
